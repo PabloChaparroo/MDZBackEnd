@@ -22,7 +22,7 @@ jobs:
     steps:
       - name: Pedir /ping hasta que Render responda
         run: |
-          URL="https://mdzbackend.onrender.com/ping"
+          URL="https://mdzbackend-kdh3.onrender.com/ping"
           for intento in $(seq 1 10); do
             if respuesta=$(curl -sS --max-time 90 "$URL"); then
               if [ "$respuesta" = "pong" ]; then

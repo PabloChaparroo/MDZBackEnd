@@ -413,7 +413,7 @@ El usuario trajo un diseño de referencia hecho con otra IA (Lovable, stack TanS
 
 ## 20. Producción en marcha y ajustes del primer uso (2026-11-09)
 
-- **URLs**: frontend `https://mdzmuebles.pages.dev` (Cloudflare Pages, rama `master`, build `npm run build`, salida `dist`, `NODE_VERSION=22`); backend `https://mdzbackend.onrender.com` (Render free, Docker, región Virginia, health check `/ping`); base en Neon (us-east-1, conexión directa con `sslmode=require`).
+- **URLs**: frontend `https://mdzmuebles.pages.dev` (Cloudflare Pages, rama `master`, build `npm run build`, salida `dist`, `NODE_VERSION=22`); backend `https://mdzbackend-kdh3.onrender.com` (Render free, cuenta propia de MDZ desde 2026-12-02, Docker, región Virginia, health check `/ping`); base en Neon (us-east-1, conexión directa con `sslmode=require`).
 - **Keep-alive**: GitHub Actions `despertar-render.yml` a las 07:30 ART (espera hasta que Render responda) + cron-job.org `50 7 * * *` y `*/10 8-23 * * *` sobre `/ping`. Render duerme de 00:00 a 07:30.
 - **CORS con comodín**: Cloudflare Pages da a cada deploy una dirección propia (`https://<hash>.mdzmuebles.pages.dev`); el login desde esa dirección fallaba por CORS. Ahora se usan `allowedOriginPatterns`, así que `CORS_ALLOWED_ORIGINS` acepta `https://*.mdzmuebles.pages.dev` además del origen exacto. Test nuevo en `CorsTest` (acepta los deploys, rechaza dominios parecidos y otros proyectos de pages.dev). Valor en Render: `https://mdzmuebles.pages.dev,https://*.mdzmuebles.pages.dev`.
 - **Frontend**: página `/privacidad` (link en el footer) y botón para mostrar/ocultar la contraseña en el login.
@@ -451,3 +451,12 @@ El usuario trajo un diseño de referencia hecho con otra IA (Lovable, stack TanS
   - `/{id}/imagenes` y `/{id}` se mantienen igual (los usa el panel de administración).
 - **Frontend (`ViewMueble.tsx`, `MuebleService.ts`)**: pide ficha + galería y usa `<img src=…/archivo>`: la foto principal es la portada, las miniaturas de la tira usan `?miniatura=true` con `loading="lazy"`, el pantalla completa usa el original. Mientras baja la foto principal se ve el spinner. El navegador baja las fotos en paralelo y no las vuelve a pedir en visitas siguientes.
 - **Tests**: `MiniaturasFlowTest` cubre ficha, galería (orden y sin bytes), archivo original/miniatura, cabeceras de caché y 404. Suite: 370 en verde.
+
+---
+
+## 23. Backend en otra cuenta de Render (2026-12-02)
+
+- **Por qué**: las 750 horas gratis de Render son **por cuenta**, no por servicio; con dos sistemas en la misma cuenta se agotaron y el servicio quedó suspendido (el catálogo se veía vacío porque el front trata el error de conexión como "sin productos").
+- **Qué se hizo**: MDZ pasó a una cuenta de Render propia (mismo repo, rama `master`, Docker, mismas variables). La base sigue siendo la misma de Neon, sin migrar nada.
+- **Nueva URL**: `https://mdzbackend-kdh3.onrender.com` (el nombre `mdzbackend` seguía ocupado por el servicio viejo suspendido). Actualizada en `.env.production` del front y en `despertar-render.yml`. Verificado: `/ping` = pong, catálogo con los 5 muebles, CORS acepta `https://mdzmuebles.pages.dev`.
+- **Pendiente del usuario**: cambiar las dos URLs de cron-job.org a la nueva (`/ping`) y borrar el servicio viejo de la cuenta principal, para que no gaste horas de ahí.
